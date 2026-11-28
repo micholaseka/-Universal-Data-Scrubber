@@ -37,10 +37,11 @@ Server hanya dipakai untuk menyimpan **preset aturan** (resep), bukan isi data p
 
 ```
 .
-├── agent/          # Catatan proyek: aturan kerja & PRD
+├── agent/          # PRD & catatan proyek
 ├── app/            # Aplikasi React (Vite)
 │   ├── src/
 │   └── package.json
+├── AGENT.md        # Aturan kerja untuk agent AI
 ├── .gitignore
 └── README.md
 ```
