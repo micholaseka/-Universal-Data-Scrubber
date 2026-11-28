@@ -79,13 +79,20 @@ export function NormalizerPanel({ headers, sampleRows, config, onChange, onApply
           </Button>
         </div>
 
-        <span className="text-xs text-zinc-500 font-medium dark:text-zinc-400">
-          {activeCount > 0 ? (
-            <Badge tone="indigo">{activeCount} kolom memiliki aturan</Badge>
-          ) : (
-            'Belum ada aturan dipilih'
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-zinc-500 font-medium dark:text-zinc-400">
+            {activeCount > 0 ? (
+              <Badge tone="indigo">{activeCount} kolom memiliki aturan</Badge>
+            ) : (
+              'Belum ada aturan dipilih'
+            )}
+          </span>
+          {dirty && (
+            <Button variant="primary" size="xs" onClick={onApply} disabled={busy}>
+              Terapkan pembersihan
+            </Button>
           )}
-        </span>
+        </div>
       </div>
 
       {/* Columns Grid */}
@@ -205,7 +212,7 @@ export function NormalizerPanel({ headers, sampleRows, config, onChange, onApply
       </div>
 
       {/* Action Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
+      <div className="sticky bottom-0 -mx-3.5 -mb-3.5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs p-3.5 border-t border-zinc-200/80 dark:border-zinc-800 rounded-b-xl z-10 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {dirty ? (
             <span className="text-amber-700 font-medium dark:text-amber-400">Ada perubahan aturan yang belum diterapkan.</span>

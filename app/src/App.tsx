@@ -1,5 +1,5 @@
 import { ArrowRightLeft, CheckCircle2, Cpu, FileSpreadsheet, RefreshCw, Share2, ShieldCheck, Sparkles, Wand2, X } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { DedupPanel } from './components/DedupPanel'
 import { DiffViewer, type DiffTab } from './components/DiffViewer'
 import { ExportBar } from './components/ExportBar'
@@ -30,6 +30,12 @@ import type {
 } from './types/shared'
 
 type WorkspaceView = 'table' | 'rules' | 'dedup'
+
+const SAMPLE_CSV_B = `Nama;No HP;Tanggal
+Budi S.;081234567890;31/01/2026
+M. Rizky;08123456789;01/02/2026
+Siti Aminah;081298765432;15/03/2026
+Dewi Lestari;081399998888;10/05/2026`
 
 function initCleanConfig(headers: string[]): CleanConfig {
   const columns: Record<string, ColumnRule> = {}
@@ -95,6 +101,13 @@ export default function App() {
 
   const { loadedTitle, dismiss: dismissPresetNotice } = usePresetAutoLoader(loadPreset)
 
+  // Auto-dismiss notice notification after 4 seconds
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 4000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
   async function run<T>(task: () => Promise<T>): Promise<T | null> {
     setBusy(true)
     setError(null)
@@ -139,16 +152,17 @@ export default function App() {
     }
   }
 
-  async function applyClean() {
-    if (!original) return
+  async function applyClean(): Promise<TableData | null> {
+    if (!original) return null
     const result = await run(() => workerClient.request<TableData>('normalize', { table: original, config: cleanConfig }))
-    if (!result) return
+    if (!result) return null
     setTable(result)
     setDirty(false)
     setDedupResult(null)
     setKeepers({})
     setRemovedCount(0)
     setNotice('Pembersihan data berhasil diterapkan.')
+    return result
   }
 
   function resetClean() {
@@ -197,17 +211,35 @@ export default function App() {
     setNotice('Perbandingan selesai.')
   }
 
-  function exportClean(format: 'csv' | 'xlsx' | 'copy') {
+  async function exportClean(format: 'csv' | 'xlsx' | 'copy') {
     if (!table) return
+    let currentTable = table
+    if (dirty) {
+      const cleaned = await applyClean()
+      if (cleaned) currentTable = cleaned
+    }
     const base = suggestFilename('data-bersih', format === 'xlsx' ? 'xlsx' : 'csv')
     if (format === 'csv') {
-      downloadCsv(base, table.headers, table.rows)
-      setNotice('File CSV diunduh.')
+      downloadCsv(base, currentTable.headers, currentTable.rows)
+      setNotice(dirty ? 'File CSV diunduh (aturan terbaru diterapkan).' : 'File CSV diunduh.')
     } else if (format === 'xlsx') {
-      void downloadXlsx(base, [{ name: 'Data Bersih', headers: table.headers, rows: table.rows }])
-      setNotice('File Excel diunduh.')
+      void downloadXlsx(base, [{ name: 'Data Bersih', headers: currentTable.headers, rows: currentTable.rows }])
+      setNotice(dirty ? 'File Excel diunduh (aturan terbaru diterapkan).' : 'File Excel diunduh.')
     } else {
-      void copyTsvToClipboard(table.headers, table.rows).then((ok) => setNotice(ok ? 'Data disalin ke clipboard.' : 'Gagal menyalin.'))
+      void copyTsvToClipboard(currentTable.headers, currentTable.rows).then((ok) =>
+        setNotice(ok ? (dirty ? 'Data disalin (aturan terbaru diterapkan).' : 'Data disalin ke clipboard.') : 'Gagal menyalin.'),
+      )
+    }
+  }
+
+  function handleReplaceFile() {
+    if (window.confirm('Ganti file? Data yang sedang diolah pada sesi ini akan ditutup.')) {
+      setTable(null)
+      setOriginal(null)
+      setDedupResult(null)
+      setKeepers({})
+      setRemovedCount(0)
+      setDirty(false)
     }
   }
 
@@ -418,10 +450,7 @@ export default function App() {
                   <Button
                     variant="ghost"
                     size="xs"
-                    onClick={() => {
-                      setTable(null)
-                      setOriginal(null)
-                    }}
+                    onClick={handleReplaceFile}
                     title="Ganti ke file lain"
                   >
                     <RefreshCw className="size-3 text-zinc-400" />
@@ -573,6 +602,8 @@ export default function App() {
                   <FileDropzone
                     compact
                     sampleLabel="Gunakan Data B"
+                    sampleText={SAMPLE_CSV_B}
+                    sampleName="data-contoh-b.csv"
                     onParse={(source, headerRow) => void handleParse('B', source, headerRow)}
                     onError={setError}
                     busy={busy}

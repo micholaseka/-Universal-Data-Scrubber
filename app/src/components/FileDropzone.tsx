@@ -9,6 +9,8 @@ interface FileDropzoneProps {
   busy: boolean
   compact?: boolean
   sampleLabel?: string
+  sampleText?: string
+  sampleName?: string
 }
 
 const SAMPLE_CSV = `Nama;No HP;Tanggal
@@ -24,7 +26,15 @@ function formatFromName(name: string): 'csv' | 'excel' {
   return /\.(xlsx|xls)$/i.test(name) ? 'excel' : 'csv'
 }
 
-export function FileDropzone({ onParse, onError, busy, compact = false, sampleLabel = 'Coba data contoh' }: FileDropzoneProps) {
+export function FileDropzone({
+  onParse,
+  onError,
+  busy,
+  compact = false,
+  sampleLabel = 'Coba data contoh',
+  sampleText = SAMPLE_CSV,
+  sampleName = 'data-contoh.csv',
+}: FileDropzoneProps) {
   const [tab, setTab] = useState<'file' | 'text'>('file')
   const [headerRow, setHeaderRow] = useState('1')
   const [text, setText] = useState('')
@@ -60,7 +70,7 @@ export function FileDropzone({ onParse, onError, busy, compact = false, sampleLa
   }
 
   function handleSampleData() {
-    onParse({ kind: 'text', text: SAMPLE_CSV, name: 'data-contoh.csv' }, 0)
+    onParse({ kind: 'text', text: sampleText, name: sampleName }, 0)
   }
 
   return (

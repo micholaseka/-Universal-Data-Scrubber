@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Check, Download, SplitSquareHorizontal } from 'lucide-react'
+import { ArrowRightLeft, Check, Download, SplitSquareHorizontal, Wand2 } from 'lucide-react'
 import { useState } from 'react'
 import type { DiffConfig, TableData } from '../types/shared'
 import { pairKey, type DiffViewData } from '../lib/diffView'
@@ -81,6 +81,18 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
     }
   }
 
+  function autoMatchKeys() {
+    const common = a.headers.filter((hA) =>
+      b.headers.some((hB) => hB.toLowerCase().trim() === hA.toLowerCase().trim()),
+    )
+    if (common.length > 0) {
+      const matchB = common.map(
+        (cA) => b.headers.find((hB) => hB.toLowerCase().trim() === cA.toLowerCase().trim())!,
+      )
+      onChange({ ...config, keysA: common, keysB: matchB })
+    }
+  }
+
   const tabs: Array<{ id: DiffTab; label: string; badge: number }> = [
     { id: 'exact', label: 'Cocok Persis', badge: view?.exact.length ?? 0 },
     { id: 'fuzzy', label: 'Perlu Cek (Mirip)', badge: view?.fuzzy.length ?? 0 },
@@ -96,6 +108,14 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
     <div className="space-y-6">
       {/* Key Mapping Box */}
       <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/40 p-4 space-y-4 transition-colors dark:border-zinc-800 dark:bg-zinc-800/40">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/60 pb-2.5 dark:border-zinc-750">
+          <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Pilih Kolom Pembanding (Kunci)</span>
+          <Button variant="secondary" size="xs" onClick={autoMatchKeys} disabled={busy}>
+            <Wand2 className="size-3 text-zinc-500 dark:text-zinc-400" />
+            Samakan Kunci Otomatis
+          </Button>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <KeySelector
             title="Kunci Daftar A"
