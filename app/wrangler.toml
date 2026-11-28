@@ -8,4 +8,4 @@ pages_build_output_dir = "./dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "universal-data-scrubber"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "5e67ce7d-b6f2-4372-b9c2-55bcfd357d7f"
