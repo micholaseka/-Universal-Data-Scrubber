@@ -7,14 +7,30 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b",
+    "build:full": "npm run build && wrangler pages dev dist --d1 DB=REPLACE_WITH_YOUR_D1_DATABASE_ID",
+    "db:local": "wrangler d1 execute universal-data-scrubber --local --file=schema.sql"
   },
   "dependencies": {
+    "@tanstack/react-virtual": "^3.14.28",
+    "dexie": "^4.4.7",
+    "fuse.js": "^7.5.0",
+    "hono": "^4.13.23",
+    "lucide-react": "^1.82.0",
+    "nanoid": "^6.0.2",
+    "papaparse": "^5.7.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
+    "@types/papaparse": "^5.5.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/devtools": "^0.8.3",
@@ -22,7 +38,14 @@
     "@vitejs/devtools-vite": "^0.8.3",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261127.1": true
   }
 }

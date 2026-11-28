@@ -1,0 +1,11 @@
+name = "universal-data-scrubber"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "./dist"
+
+# Run `wrangler d1 create universal-data-scrubber` once, then paste the
+# returned database_id below. Apply schema.sql with:
+#   wrangler d1 execute universal-data-scrubber --remote --file=./schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "universal-data-scrubber"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
