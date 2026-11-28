@@ -1,23 +1,31 @@
-import { ClipboardPaste, FileSpreadsheet, UploadCloud } from 'lucide-react'
+import { FileSpreadsheet, Sparkles, UploadCloud, ClipboardPaste } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { ParseSource } from '../types/shared'
-import { Button, cx, Spinner, TextInput } from './ui'
+import { Button, cx, Spinner, Tabs, TextInput } from './ui'
 
 interface FileDropzoneProps {
   onParse: (source: ParseSource, headerRow: number) => void
   onError: (message: string) => void
   busy: boolean
   compact?: boolean
+  sampleLabel?: string
 }
 
-type Tab = 'file' | 'text'
+const SAMPLE_CSV = `Nama;No HP;Tanggal
+Budi Santoso;0812-3456-7890;31/01/2026
+budi  santoso;6281234567890;2026-01-31
+Moh. Rizky;8123456789;1 Feb 2026
+Muhammad Rizky;08123456789;01/02/2026
+Siti Aminah;081298765432;15/03/2026
+Adi;081200000001;20/04/2026
+Ari;081200000002;21/04/2026`
 
 function formatFromName(name: string): 'csv' | 'excel' {
   return /\.(xlsx|xls)$/i.test(name) ? 'excel' : 'csv'
 }
 
-export function FileDropzone({ onParse, onError, busy, compact = false }: FileDropzoneProps) {
-  const [tab, setTab] = useState<Tab>('file')
+export function FileDropzone({ onParse, onError, busy, compact = false, sampleLabel = 'Coba data contoh' }: FileDropzoneProps) {
+  const [tab, setTab] = useState<'file' | 'text'>('file')
   const [headerRow, setHeaderRow] = useState('1')
   const [text, setText] = useState('')
   const [dragActive, setDragActive] = useState(false)
@@ -31,7 +39,7 @@ export function FileDropzone({ onParse, onError, busy, compact = false }: FileDr
       return
     }
     const reader = new FileReader()
-    reader.onerror = () => onError('Gagal membaca file. Coba file lain.')
+    reader.onerror = () => onError('Gagal membaca file. Pastikan format didukung.')
     reader.onload = () => {
       const buffer = reader.result
       if (!(buffer instanceof ArrayBuffer)) {
@@ -43,50 +51,46 @@ export function FileDropzone({ onParse, onError, busy, compact = false }: FileDr
     reader.readAsArrayBuffer(file)
   }
 
-  function handleText() {
+  function handleTextSubmit() {
     if (!text.trim()) {
-      onError('Teks masih kosong. Tempel data dulu.')
+      onError('Teks masih kosong. Tempel data CSV atau spreadsheet dulu.')
       return
     }
     onParse({ kind: 'text', text, name: 'tempelan-teks' }, headerIndex)
   }
 
-  const dropClasses = cx(
-    'flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 text-center transition-colors',
-    compact ? 'py-6' : 'py-10',
-    dragActive ? 'border-slate-900 bg-slate-50' : 'border-slate-300 bg-slate-50/50',
-  )
+  function handleSampleData() {
+    onParse({ kind: 'text', text: SAMPLE_CSV, name: 'data-contoh.csv' }, 0)
+  }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-        <button
-          type="button"
-          onClick={() => setTab('file')}
-          className={cx(
-            'flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-            tab === 'file' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
-          )}
-        >
-          <UploadCloud className="size-3.5" aria-hidden />
-          Unggah file
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('text')}
-          className={cx(
-            'flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-            tab === 'text' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
-          )}
-        >
-          <ClipboardPaste className="size-3.5" aria-hidden />
-          Tempel teks
-        </button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          tabs={[
+            { id: 'file', label: 'Unggah file', icon: <UploadCloud className="size-3.5" /> },
+            { id: 'text', label: 'Tempel teks', icon: <ClipboardPaste className="size-3.5" /> },
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
+
+        <Button variant="ghost" size="xs" onClick={handleSampleData} disabled={busy} className="text-zinc-500 hover:text-zinc-900">
+          <Sparkles className="size-3 text-amber-500" />
+          {sampleLabel}
+        </Button>
       </div>
 
       {tab === 'file' ? (
         <div
-          className={dropClasses}
+          className={cx(
+            'group relative flex flex-col items-center justify-center rounded-xl border border-dashed transition-all cursor-pointer',
+            compact ? 'py-8 px-4' : 'py-14 px-6',
+            dragActive
+              ? 'border-zinc-900 bg-zinc-50/80 ring-2 ring-zinc-900/10'
+              : 'border-zinc-300 hover:border-zinc-400 bg-zinc-50/30 hover:bg-zinc-50/70',
+          )}
+          onClick={() => inputRef.current?.click()}
           onDragOver={(event) => {
             event.preventDefault()
             setDragActive(true)
@@ -99,12 +103,15 @@ export function FileDropzone({ onParse, onError, busy, compact = false }: FileDr
             if (file) handleFile(file)
           }}
         >
-          <FileSpreadsheet className="size-6 text-slate-400" aria-hidden />
-          <p className="text-sm font-medium text-slate-700">Tarik file ke sini</p>
-          <p className="text-xs text-slate-500">CSV, XLSX, atau XLS</p>
-          <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
-            Pilih file
-          </Button>
+          <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-white shadow-xs border border-zinc-200/80 text-zinc-600 transition-transform group-hover:scale-105">
+            <FileSpreadsheet className="size-5" />
+          </div>
+          <p className="text-xs font-semibold text-zinc-800">
+            Pilih file atau tarik ke sini
+          </p>
+          <p className="mt-1 text-[11px] text-zinc-400">
+            Mendukung .csv, .xlsx, atau .xls
+          </p>
           <input
             ref={inputRef}
             type="file"
@@ -118,36 +125,41 @@ export function FileDropzone({ onParse, onError, busy, compact = false }: FileDr
           />
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
             rows={compact ? 5 : 8}
             spellCheck={false}
-            placeholder={'Tempel dari Excel, Google Sheets, atau WhatsApp…\nNama,No HP\nBudi,08123456789'}
-            className="w-full resize-y rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
+            placeholder={'Tempel dari Excel, Google Sheets, atau WhatsApp…\n\nNama,No HP,Tanggal\nBudi Santoso,08123456789,31/01/2026\nSiti Aminah,08129876543,15/02/2026'}
+            className="w-full resize-y rounded-xl border border-zinc-200 bg-white p-3.5 font-mono text-xs leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none"
           />
-          <Button onClick={handleText} disabled={busy} className="w-full">
-            Gunakan teks ini
-          </Button>
+          <div className="flex justify-end">
+            <Button size="sm" onClick={handleTextSubmit} disabled={busy || !text.trim()}>
+              Proses teks ini
+            </Button>
+          </div>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-slate-500">Punya baris judul di atas? Ubah nomor baris header.</p>
-        <label className="flex items-center gap-1.5 text-xs text-slate-500">
-          Baris header ke-
+      <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
+        <span>Baris header (nama kolom) ada di baris ke:</span>
+        <div className="flex items-center gap-1.5">
           <TextInput
             type="number"
             min={1}
             value={headerRow}
             onChange={(event) => setHeaderRow(event.target.value)}
-            className="w-16 py-1 text-xs"
+            className="w-14 py-1 text-center font-mono text-xs"
           />
-        </label>
+        </div>
       </div>
 
-      {busy && <Spinner label="Membaca file…" />}
+      {busy && (
+        <div className="flex justify-center pt-2">
+          <Spinner label="Memproses data…" />
+        </div>
+      )}
     </div>
   )
 }

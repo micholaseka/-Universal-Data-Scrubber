@@ -1,14 +1,14 @@
-import { ArrowRightLeft, FileSpreadsheet, ShieldCheck, X } from 'lucide-react'
+import { ArrowRightLeft, FileSpreadsheet, RefreshCw, Share2, Sparkles, Wand2, X } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { DedupPanel } from './components/DedupPanel'
 import { DiffViewer, type DiffTab } from './components/DiffViewer'
 import { ExportBar } from './components/ExportBar'
 import { FileDropzone } from './components/FileDropzone'
 import { NormalizerPanel } from './components/NormalizerPanel'
-import { PresetBar } from './components/PresetBar'
+import { PresetModal, usePresetAutoLoader } from './components/PresetBar'
 import { PrivacyBadge } from './components/PrivacyBadge'
 import { VirtualDataTable } from './components/VirtualDataTable'
-import { Badge, Button, Card, SectionHeader, cx } from './components/ui'
+import { Badge, Button, Card, Tabs } from './components/ui'
 import { resolveDiff } from './lib/diffView'
 import { copyTsvToClipboard, downloadCsv, downloadXlsx, suggestFilename } from './lib/export'
 import { defaultRule } from './lib/normalizers'
@@ -28,6 +28,8 @@ import type {
   TableData,
 } from './types/shared'
 
+type WorkspaceView = 'table' | 'rules' | 'dedup'
+
 function initCleanConfig(headers: string[]): CleanConfig {
   const columns: Record<string, ColumnRule> = {}
   for (const header of headers) columns[header] = defaultRule()
@@ -41,15 +43,16 @@ function keyValues(table: TableData, rowIndex: number, keys: string[]): string[]
 
 export default function App() {
   const [mode, setMode] = useState<AppMode>('clean')
+  const [activeView, setActiveView] = useState<WorkspaceView>('table')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [isPresetModalOpen, setIsPresetModalOpen] = useState(false)
 
-  // Clean mode
+  // Clean mode state
   const [original, setOriginal] = useState<TableData | null>(null)
   const [table, setTable] = useState<TableData | null>(null)
   const [fileName, setFileName] = useState('')
-  const [showDropzone, setShowDropzone] = useState(true)
   const [cleanConfig, setCleanConfig] = useState<CleanConfig>({ columns: {} })
   const [dirty, setDirty] = useState(false)
   const [dedupConfig, setDedupConfig] = useState<DedupConfig>({ keys: [], threshold: 0.85 })
@@ -57,7 +60,7 @@ export default function App() {
   const [keepers, setKeepers] = useState<Record<number, number>>({})
   const [removedCount, setRemovedCount] = useState(0)
 
-  // Diff mode
+  // Diff mode state
   const [tableA, setTableA] = useState<TableData | null>(null)
   const [tableB, setTableB] = useState<TableData | null>(null)
   const [nameA, setNameA] = useState('')
@@ -68,13 +71,36 @@ export default function App() {
 
   const diffView = useMemo(() => (diffResult ? resolveDiff(diffResult, overrides) : null), [diffResult, overrides])
 
+  // Count active normalizer rules
+  const activeRulesCount = useMemo(() => {
+    return Object.values(cleanConfig.columns).filter(
+      (rule) =>
+        rule.case !== 'none' ||
+        rule.phone !== 'none' ||
+        rule.date !== 'none' ||
+        rule.spaces ||
+        rule.stripInvisible ||
+        rule.addLeadingZero,
+    ).length
+  }, [cleanConfig])
+
+  // Preset auto loader from ?preset= URL param
+  const loadPreset = useCallback((preset: PresetRecord) => {
+    setMode(preset.mode)
+    if (preset.config.clean) setCleanConfig(preset.config.clean)
+    if (preset.config.dedup) setDedupConfig(preset.config.dedup)
+    if (preset.config.diff) setDiffConfig(preset.config.diff)
+  }, [])
+
+  const { loadedTitle, dismiss: dismissPresetNotice } = usePresetAutoLoader(loadPreset)
+
   async function run<T>(task: () => Promise<T>): Promise<T | null> {
     setBusy(true)
     setError(null)
     try {
       return await task()
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Terjadi kesalahan yang tidak diketahui.')
+      setError(reason instanceof Error ? reason.message : 'Terjadi kesalahan sistem.')
       return null
     } finally {
       setBusy(false)
@@ -90,27 +116,25 @@ export default function App() {
       setTable(parsed.table)
       setFileName(source.name)
       setCleanConfig(initCleanConfig(parsed.table.headers))
-      setDedupConfig({ keys: [], threshold: 0.85 })
+      setDedupConfig({ keys: [parsed.table.headers[0] || ''], threshold: 0.85 })
       setDedupResult(null)
       setKeepers({})
       setRemovedCount(0)
       setDirty(false)
-      setShowDropzone(false)
-      setNotice(`${parsed.totalRows.toLocaleString('id-ID')} baris dimuat dari ${source.name}.`)
+      setActiveView('table')
+      setNotice(`${parsed.totalRows.toLocaleString('id-ID')} baris data siap diolah.`)
     } else if (target === 'A') {
       setTableA(parsed.table)
       setNameA(source.name)
-      setDiffConfig((current) => ({ ...current, keysA: [] }))
+      setDiffConfig((current) => ({ ...current, keysA: [parsed.table.headers[0] || ''] }))
       setDiffResult(null)
       setOverrides({})
-      setNotice(`Daftar A: ${parsed.totalRows.toLocaleString('id-ID')} baris.`)
     } else {
       setTableB(parsed.table)
       setNameB(source.name)
-      setDiffConfig((current) => ({ ...current, keysB: [] }))
+      setDiffConfig((current) => ({ ...current, keysB: [parsed.table.headers[0] || ''] }))
       setDiffResult(null)
       setOverrides({})
-      setNotice(`Daftar B: ${parsed.totalRows.toLocaleString('id-ID')} baris.`)
     }
   }
 
@@ -123,7 +147,7 @@ export default function App() {
     setDedupResult(null)
     setKeepers({})
     setRemovedCount(0)
-    setNotice('Aturan pembersihan diterapkan.')
+    setNotice('Pembersihan data berhasil diterapkan.')
   }
 
   function resetClean() {
@@ -132,7 +156,7 @@ export default function App() {
     setDedupResult(null)
     setKeepers({})
     setRemovedCount(0)
-    setNotice('Data dikembalikan ke kondisi asli.')
+    setNotice('Data dikembalikan ke bentuk asli.')
   }
 
   async function findDuplicates() {
@@ -143,8 +167,8 @@ export default function App() {
     setKeepers({})
     setNotice(
       result.groups.length === 0
-        ? 'Tidak ada duplikat ditemukan.'
-        : `${result.groups.length} kelompok duplikat ditemukan.`,
+        ? 'Pencarian selesai: Tidak ada duplikat.'
+        : `${result.groups.length} kelompok baris duplikat terdeteksi.`,
     )
   }
 
@@ -160,7 +184,7 @@ export default function App() {
     setRemovedCount((current) => current + remove.size)
     setDedupResult(null)
     setKeepers({})
-    setNotice(`${remove.size} baris duplikat dihapus.`)
+    setNotice(`${remove.size} baris duplikat berhasil dihapus.`)
   }
 
   async function runDiff() {
@@ -174,15 +198,15 @@ export default function App() {
 
   function exportClean(format: 'csv' | 'xlsx' | 'copy') {
     if (!table) return
-    const base = suggestFilename('hasil-bersih', format === 'xlsx' ? 'xlsx' : 'csv')
+    const base = suggestFilename('data-bersih', format === 'xlsx' ? 'xlsx' : 'csv')
     if (format === 'csv') {
       downloadCsv(base, table.headers, table.rows)
-      setNotice('CSV diunduh.')
+      setNotice('File CSV diunduh.')
     } else if (format === 'xlsx') {
-      void downloadXlsx(base, [{ name: 'Hasil', headers: table.headers, rows: table.rows }])
-      setNotice('Excel diunduh.')
+      void downloadXlsx(base, [{ name: 'Data Bersih', headers: table.headers, rows: table.rows }])
+      setNotice('File Excel diunduh.')
     } else {
-      void copyTsvToClipboard(table.headers, table.rows).then((ok) => setNotice(ok ? 'TSV disalin ke clipboard.' : 'Gagal menyalin.'))
+      void copyTsvToClipboard(table.headers, table.rows).then((ok) => setNotice(ok ? 'Data disalin ke clipboard.' : 'Gagal menyalin.'))
     }
   }
 
@@ -192,7 +216,7 @@ export default function App() {
     if (tab === 'onlyA') return { headers: tableA.headers, rows: diffView.onlyA.map((index) => tableA.rows[index] ?? []) }
     if (tab === 'onlyB') return { headers: tableB.headers, rows: diffView.onlyB.map((index) => tableB.rows[index] ?? []) }
     return {
-      headers: [...diffConfig.keysA.map((key) => `A · ${key}`), ...diffConfig.keysB.map((key) => `B · ${key}`), 'Skor'],
+      headers: [...diffConfig.keysA.map((k) => `A · ${k}`), ...diffConfig.keysB.map((k) => `B · ${k}`), 'Skor'],
       rows: diffView.fuzzy.map((pair) => [
         ...keyValues(tableA, pair.a, diffConfig.keysA),
         ...keyValues(tableB, pair.b, diffConfig.keysB),
@@ -212,7 +236,7 @@ export default function App() {
       void downloadXlsx(suggestFilename(label, 'xlsx'), [{ name: label, headers: data.headers, rows: data.rows }])
       setNotice('Excel diunduh.')
     } else {
-      void copyTsvToClipboard(data.headers, data.rows).then((ok) => setNotice(ok ? 'TSV disalin ke clipboard.' : 'Gagal menyalin.'))
+      void copyTsvToClipboard(data.headers, data.rows).then((ok) => setNotice(ok ? 'TSV disalin.' : 'Gagal menyalin.'))
     }
   }
 
@@ -221,11 +245,11 @@ export default function App() {
     const tabs: DiffTab[] = ['exact', 'fuzzy', 'onlyA', 'onlyB']
     const sheets = tabs.map((tab) => {
       const data = diffTabData(tab)
-      const name = { exact: 'Cocok persis', fuzzy: 'Mirip', onlyA: 'Hanya A', onlyB: 'Hanya B' }[tab]
+      const name = { exact: 'Cocok Persis', fuzzy: 'Perlu Cek', onlyA: 'Hanya di A', onlyB: 'Hanya di B' }[tab]
       return { name, headers: data.headers.length > 0 ? data.headers : ['(kosong)'], rows: data.rows }
     })
-    void downloadXlsx(suggestFilename('perbandingan', 'xlsx'), sheets)
-    setNotice('Semua tab diunduh dalam satu file Excel.')
+    void downloadXlsx(suggestFilename('hasil-perbandingan', 'xlsx'), sheets)
+    setNotice('Semua tab diunduh ke satu file Excel.')
   }
 
   const buildConfig = useCallback(
@@ -233,128 +257,203 @@ export default function App() {
     [mode, cleanConfig, dedupConfig, diffConfig],
   )
 
-  const loadPreset = useCallback((preset: PresetRecord) => {
-    setMode(preset.mode)
-    if (preset.config.clean) setCleanConfig(preset.config.clean)
-    if (preset.config.dedup) setDedupConfig(preset.config.dedup)
-    if (preset.config.diff) setDiffConfig(preset.config.diff)
-    setNotice(`Preset "${preset.title}" dimuat.`)
-  }, [])
-
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <FileSpreadsheet className="size-5" aria-hidden />
-            </span>
+    <div className="flex min-h-screen flex-col bg-zinc-50/70 text-zinc-900 selection:bg-zinc-200">
+      {/* Top Header */}
+      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          {/* Logo & Title */}
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-8 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-xs">
+              <FileSpreadsheet className="size-4" />
+            </div>
             <div>
-              <h1 className="text-base font-semibold tracking-tight text-slate-900">Universal Data Scrubber</h1>
-              <p className="text-xs text-slate-500">Rapikan, deduplikasi, dan bandingkan daftar — tanpa upload.</p>
+              <span className="text-xs font-semibold tracking-tight text-zinc-900 block leading-tight">
+                Universal Data Scrubber
+              </span>
+              <span className="text-[10px] text-zinc-400 block leading-tight">
+                Pembersih & Pembanding Data Mandiri
+              </span>
             </div>
           </div>
-          <PrivacyBadge />
-        </div>
 
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5">
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-            <button
-              type="button"
-              onClick={() => setMode('clean')}
-              className={cx(
-                'rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-                mode === 'clean' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
-              )}
+          {/* Mode Switcher */}
+          <Tabs
+            tabs={[
+              { id: 'clean', label: 'Bersihkan Data' },
+              { id: 'diff', label: 'Bandingkan 2 Daftar', icon: <ArrowRightLeft className="size-3" /> },
+            ]}
+            active={mode}
+            onChange={(m) => {
+              setMode(m)
+              setError(null)
+              setNotice(null)
+            }}
+          />
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2">
+            <PrivacyBadge />
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={() => setIsPresetModalOpen(true)}
+              title="Simpan atau bagikan aturan pembersihan ini"
             >
-              Bersihkan data
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('diff')}
-              className={cx(
-                'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
-                mode === 'diff' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
-              )}
-            >
-              <ArrowRightLeft className="size-3.5" aria-hidden />
-              Bandingkan 2 daftar
-            </button>
+              <Share2 className="size-3 text-zinc-500" />
+              <span className="hidden sm:inline">Bagikan Aturan</span>
+            </Button>
           </div>
-          <PresetBar mode={mode} buildConfig={buildConfig} onLoad={loadPreset} disabled={busy} />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6">
+      {/* Preset Loaded Alert */}
+      {loadedTitle && (
+        <div className="bg-indigo-50 border-b border-indigo-100 px-4 py-2 text-xs text-indigo-900 flex items-center justify-between">
+          <span>
+            Preset aturan <strong>"{loadedTitle}"</strong> berhasil dimuat secara otomatis.
+          </span>
+          <button type="button" onClick={dismissPresetNotice} className="text-indigo-500 hover:text-indigo-800">
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Notifications */}
+      <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6">
         {error && (
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-800">
             <span>{error}</span>
-            <button type="button" onClick={() => setError(null)} aria-label="Tutup pesan error">
-              <X className="size-3.5" aria-hidden />
+            <button type="button" onClick={() => setError(null)} className="text-red-500 hover:text-red-700">
+              <X className="size-3.5" />
             </button>
           </div>
         )}
         {notice && !error && (
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-700 shadow-xs">
             <span>{notice}</span>
-            <button type="button" onClick={() => setNotice(null)} aria-label="Tutup pesan">
-              <X className="size-3.5" aria-hidden />
+            <button type="button" onClick={() => setNotice(null)} className="text-zinc-400 hover:text-zinc-600">
+              <X className="size-3.5" />
             </button>
           </div>
         )}
+      </div>
 
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-6 space-y-4">
         {mode === 'clean' ? (
-          <>
-            <Card>
-              <SectionHeader
-                step={1}
-                title="Sumber data"
-                description="File atau teks diproses di browser ini. Tidak ada yang dikirim ke server."
-                action={
-                  table && !showDropzone ? (
-                    <Button variant="ghost" size="sm" onClick={() => setShowDropzone(true)}>
-                      Ganti file
-                    </Button>
-                  ) : undefined
-                }
-              />
-              <div className="px-5 py-4">
-                {table && !showDropzone ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                    <span>
-                      <strong className="font-semibold text-slate-800">{fileName}</strong> · {table.rows.length.toLocaleString('id-ID')} baris ·{' '}
-                      {table.headers.length} kolom
+          !table ? (
+            /* Upload Screen */
+            <div className="mx-auto max-w-2xl py-8">
+              <div className="text-center space-y-1.5 mb-6">
+                <h2 className="text-base font-semibold text-zinc-900">
+                  Mulai Rapikan Data Anda
+                </h2>
+                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                  Unggah file Excel/CSV atau tempel daftar teks. Pemrosesan dilakukan 100% lokal di browser Anda.
+                </p>
+              </div>
+
+              <Card className="p-6">
+                <FileDropzone
+                  onParse={(source, headerRow) => void handleParse('clean', source, headerRow)}
+                  onError={setError}
+                  busy={busy}
+                />
+              </Card>
+            </div>
+          ) : (
+            /* Active Workspace Screen */
+            <div className="space-y-4">
+              {/* Workspace Top Toolbar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 shadow-xs">
+                {/* File info pill */}
+                <div className="flex items-center gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-zinc-900 truncate max-w-44" title={fileName}>
+                      {fileName}
                     </span>
+                    <Badge tone="zinc">
+                      {table.rows.length.toLocaleString('id-ID')} baris
+                    </Badge>
+                    {removedCount > 0 && (
+                      <Badge tone="amber">-{removedCount} duplikat</Badge>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => {
+                      setTable(null)
+                      setOriginal(null)
+                    }}
+                    title="Ganti ke file lain"
+                  >
+                    <RefreshCw className="size-3 text-zinc-400" />
+                    Ganti
+                  </Button>
+                </div>
+
+                {/* Sub-view switcher */}
+                <Tabs
+                  tabs={[
+                    { id: 'table', label: 'Tabel Data' },
+                    {
+                      id: 'rules',
+                      label: 'Aturan Pembersihan',
+                      badge: activeRulesCount > 0 ? activeRulesCount : undefined,
+                    },
+                    {
+                      id: 'dedup',
+                      label: 'Duplikat Cerdas',
+                      badge: dedupResult && dedupResult.groups.length > 0 ? dedupResult.groups.length : undefined,
+                    },
+                  ]}
+                  active={activeView}
+                  onChange={setActiveView}
+                />
+
+                {/* Export bar */}
+                <ExportBar
+                  rowCount={table.rows.length}
+                  onCsv={() => exportClean('csv')}
+                  onXlsx={() => exportClean('xlsx')}
+                  onCopy={() => copyTsvToClipboard(table.headers, table.rows)}
+                  disabled={busy}
+                />
+              </div>
+
+              {/* Sub-view Content */}
+              {activeView === 'table' && (
+                <Card className="p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2">
+                    <span className="text-xs font-semibold text-zinc-700">Pratinjau Data Langsung</span>
                     <div className="flex items-center gap-2">
-                      {removedCount > 0 && <Badge tone="amber">{removedCount} baris dihapus</Badge>}
-                      <Badge tone="emerald">
-                        <ShieldCheck className="size-3" aria-hidden />
-                        lokal
-                      </Badge>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => setActiveView('rules')}
+                      >
+                        <Wand2 className="size-3 text-zinc-500" />
+                        Atur Pembersihan Kolom
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => setActiveView('dedup')}
+                      >
+                        <Sparkles className="size-3 text-zinc-500" />
+                        Periksa Duplikat
+                      </Button>
                     </div>
                   </div>
-                ) : (
-                  <FileDropzone onParse={(source, headerRow) => void handleParse('clean', source, headerRow)} onError={setError} busy={busy} />
-                )}
-              </div>
-            </Card>
 
-            {table && (
-              <>
-                <Card>
-                  <SectionHeader
-                    step={2}
-                    title="Pratinjau data"
-                    description="Tabel virtual: hanya baris yang terlihat yang dirender, jadi ribuan baris tetap mulus."
-                    action={<ExportBar rowCount={table.rows.length} onCsv={() => exportClean('csv')} onXlsx={() => exportClean('xlsx')} onCopy={() => exportClean('copy')} />}
-                  />
-                  <div className="px-5 py-4">
-                    <VirtualDataTable headers={table.headers} rows={table.rows} height={360} />
-                  </div>
+                  <VirtualDataTable headers={table.headers} rows={table.rows} height={460} />
                 </Card>
+              )}
 
-                <Card>
-                  <SectionHeader step={3} title="Aturan pembersihan" description="Pilih aturan per kolom, lalu terapkan. Data asli tetap tersimpan untuk dikembalikan." />
+              {activeView === 'rules' && (
+                <Card className="p-5">
                   <NormalizerPanel
                     headers={table.headers}
                     sampleRows={table.rows.slice(0, 5)}
@@ -369,102 +468,112 @@ export default function App() {
                     dirty={dirty}
                   />
                 </Card>
+              )}
 
-                <Card>
-                  <SectionHeader
-                    step={4}
-                    title="Duplikat cerdas"
-                    description="Pilih kolom kunci dan ambang kemiripan. Sistem mengelompokkan baris yang mirip, kamu yang memutuskan mana yang disimpan."
-                  />
+              {activeView === 'dedup' && (
+                <Card className="p-5">
                   <DedupPanel
                     table={table}
                     config={dedupConfig}
                     onChange={setDedupConfig}
                     result={dedupResult}
                     keepers={keepers}
-                    onKeeperChange={(groupIndex, rowIndex) => setKeepers((current) => ({ ...current, [groupIndex]: rowIndex }))}
+                    onKeeperChange={(groupIndex, rowIndex) =>
+                      setKeepers((prev) => ({ ...prev, [groupIndex]: rowIndex }))
+                    }
                     onRun={() => void findDuplicates()}
                     onApply={applyDedup}
                     busy={busy}
                     removedCount={removedCount}
                   />
                 </Card>
-              </>
-            )}
-          </>
+              )}
+            </div>
+          )
         ) : (
-          <>
+          /* Diff Mode Screen */
+          <div className="space-y-4">
+            {/* Upload boxes for List A and List B */}
             <div className="grid gap-4 md:grid-cols-2">
-              <Card>
-                <SectionHeader
-                  step={1}
-                  title="Daftar A"
-                  description={tableA ? `${nameA} · ${tableA.rows.length.toLocaleString('id-ID')} baris` : 'Misalnya daftar undangan.'}
-                  action={
-                    tableA ? (
-                      <Button variant="ghost" size="sm" onClick={() => setTableA(null)}>
-                        Ganti
-                      </Button>
-                    ) : undefined
-                  }
-                />
-                <div className="px-4 py-4">
-                  {tableA ? (
-                    <VirtualDataTable headers={tableA.headers} rows={tableA.rows} height={220} />
-                  ) : (
-                    <FileDropzone compact onParse={(source, headerRow) => void handleParse('A', source, headerRow)} onError={setError} busy={busy} />
+              <Card className="p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                  <span className="text-xs font-semibold text-zinc-900">
+                    Daftar A {nameA && <span className="font-normal text-zinc-500">· {nameA}</span>}
+                  </span>
+                  {tableA && (
+                    <Button variant="ghost" size="xs" onClick={() => setTableA(null)}>
+                      Ganti
+                    </Button>
                   )}
                 </div>
+
+                {tableA ? (
+                  <VirtualDataTable headers={tableA.headers} rows={tableA.rows} height={200} />
+                ) : (
+                  <FileDropzone
+                    compact
+                    sampleLabel="Gunakan Data A"
+                    onParse={(source, headerRow) => void handleParse('A', source, headerRow)}
+                    onError={setError}
+                    busy={busy}
+                  />
+                )}
               </Card>
 
-              <Card>
-                <SectionHeader
-                  step={2}
-                  title="Daftar B"
-                  description={tableB ? `${nameB} · ${tableB.rows.length.toLocaleString('id-ID')} baris` : 'Misalnya daftar hadir.'}
-                  action={
-                    tableB ? (
-                      <Button variant="ghost" size="sm" onClick={() => setTableB(null)}>
-                        Ganti
-                      </Button>
-                    ) : undefined
-                  }
-                />
-                <div className="px-4 py-4">
-                  {tableB ? (
-                    <VirtualDataTable headers={tableB.headers} rows={tableB.rows} height={220} />
-                  ) : (
-                    <FileDropzone compact onParse={(source, headerRow) => void handleParse('B', source, headerRow)} onError={setError} busy={busy} />
+              <Card className="p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
+                  <span className="text-xs font-semibold text-zinc-900">
+                    Daftar B {nameB && <span className="font-normal text-zinc-500">· {nameB}</span>}
+                  </span>
+                  {tableB && (
+                    <Button variant="ghost" size="xs" onClick={() => setTableB(null)}>
+                      Ganti
+                    </Button>
                   )}
                 </div>
+
+                {tableB ? (
+                  <VirtualDataTable headers={tableB.headers} rows={tableB.rows} height={200} />
+                ) : (
+                  <FileDropzone
+                    compact
+                    sampleLabel="Gunakan Data B"
+                    onParse={(source, headerRow) => void handleParse('B', source, headerRow)}
+                    onError={setError}
+                    busy={busy}
+                  />
+                )}
               </Card>
             </div>
 
+            {/* Comparison results */}
             {tableA && tableB && (
-              <Card>
-                <SectionHeader
-                  step={3}
-                  title="Bandingkan"
-                  description="Petakan kolom kunci di kedua daftar. Hasil dibagi ke empat tab dengan jumlah baris."
-                  action={
-                    diffView ? (
-                      <Button variant="secondary" size="sm" onClick={exportAllDiff}>
-                        Ekspor semua tab
-                      </Button>
-                    ) : undefined
-                  }
-                />
+              <Card className="p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-zinc-900">Hasil Analisis Perbandingan</h3>
+                    <p className="text-xs text-zinc-500">
+                      Mencocokkan baris antar-daftar menggunakan algoritma fuzzy matching.
+                    </p>
+                  </div>
+                  {diffView && (
+                    <Button variant="secondary" size="xs" onClick={exportAllDiff}>
+                      Ekspor Semua Tab ke Excel
+                    </Button>
+                  )}
+                </div>
+
                 <DiffViewer
                   a={tableA}
                   b={tableB}
                   config={diffConfig}
                   onChange={setDiffConfig}
                   view={diffView}
-                  onOverride={(key, value) =>
-                    setOverrides((current) => {
-                      const next = { ...current }
-                      if (value === null) delete next[key]
-                      else next[key] = value
+                  onOverride={(key, val) =>
+                    setOverrides((prev) => {
+                      const next = { ...prev }
+                      if (val === null) delete next[key]
+                      else next[key] = val
                       return next
                     })
                   }
@@ -474,15 +583,21 @@ export default function App() {
                 />
               </Card>
             )}
-          </>
+          </div>
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-[11px] text-slate-400">
-          <span>Semua isi file diproses di perangkat kamu. Server hanya menyimpan preset aturan.</span>
-          <span>Universal Data Scrubber · MVP</span>
-        </div>
+      {/* Preset Modal */}
+      <PresetModal
+        isOpen={isPresetModalOpen}
+        onClose={() => setIsPresetModalOpen(false)}
+        mode={mode}
+        buildConfig={buildConfig}
+      />
+
+      {/* Minimalist Footer */}
+      <footer className="border-t border-zinc-200/80 bg-white py-3 px-6 text-center text-[11px] text-zinc-400">
+        Data tidak pernah diunggah ke server · Diproses secara privat di perangkat Anda
       </footer>
     </div>
   )

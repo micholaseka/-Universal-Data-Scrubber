@@ -1,6 +1,5 @@
-import { ShieldCheck, WifiOff } from 'lucide-react'
+import { Lock, WifiOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Badge } from './ui'
 
 export function PrivacyBadge() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
@@ -17,24 +16,17 @@ export function PrivacyBadge() {
   }, [])
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge tone="emerald">
-        <ShieldCheck className="size-3" aria-hidden />
-        100% diproses di browser
-      </Badge>
-      <Badge tone={online ? 'slate' : 'amber'}>
-        {online ? (
-          <>
-            <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
-            Online
-          </>
-        ) : (
-          <>
-            <WifiOff className="size-3" aria-hidden />
-            Offline — tetap bisa dipakai
-          </>
-        )}
-      </Badge>
+    <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-0.5 font-medium text-emerald-800">
+        <Lock className="size-3 text-emerald-600" aria-hidden />
+        100% Client-Side
+      </span>
+      {!online && (
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-800">
+          <WifiOff className="size-3" aria-hidden />
+          Offline
+        </span>
+      )}
     </div>
   )
 }
