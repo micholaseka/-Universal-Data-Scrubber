@@ -46,10 +46,10 @@ export function DedupPanel({
   return (
     <div className="space-y-6">
       {/* Configuration Box */}
-      <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/40 p-4 space-y-4">
+      <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/40 p-4 space-y-4 transition-colors dark:border-zinc-800 dark:bg-zinc-800/40">
         {/* Keys Selection */}
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2 dark:text-zinc-400">
             Kolom Kunci Pembanding
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -63,27 +63,27 @@ export function DedupPanel({
                   disabled={busy}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                     isSelected
-                      ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50'
+                      ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-700'
                   }`}
                 >
                   <span>{header}</span>
-                  {isSelected && <CheckCircle2 className="size-3 text-white" />}
+                  {isSelected && <CheckCircle2 className="size-3 text-white dark:text-zinc-900" />}
                 </button>
               )
             })}
           </div>
-          <p className="mt-1.5 text-[11px] text-zinc-400">
+          <p className="mt-1.5 text-[11px] text-zinc-400 dark:text-zinc-500">
             Pilih kolom identitas (misal Nama atau No HP). Duplikat dicari berdasarkan kolom ini.
           </p>
         </div>
 
         {/* Threshold Slider + Action */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-zinc-200/60 pt-3">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-zinc-200/60 pt-3 dark:border-zinc-750">
           <div className="max-w-xs flex-1 space-y-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-zinc-700">Toleransi Kemiripan</span>
-              <span className="font-mono font-semibold text-zinc-900">
+              <span className="font-medium text-zinc-700 dark:text-zinc-300">Toleransi Kemiripan</span>
+              <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                 {Math.round(config.threshold * 100)}%
               </span>
             </div>
@@ -94,10 +94,10 @@ export function DedupPanel({
               step={1}
               value={Math.round(config.threshold * 100)}
               onChange={(event) => onChange({ ...config, threshold: Number(event.target.value) / 100 })}
-              className="w-full accent-zinc-900 cursor-pointer"
+              className="w-full accent-zinc-900 cursor-pointer dark:accent-zinc-100"
               disabled={busy}
             />
-            <div className="flex justify-between text-[10px] text-zinc-400">
+            <div className="flex justify-between text-[10px] text-zinc-400 dark:text-zinc-500">
               <span>75% (Toleran Typo)</span>
               <span>100% (Identik)</span>
             </div>
@@ -120,12 +120,12 @@ export function DedupPanel({
 
       {groups.length > 0 && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800">
             <div className="flex items-center gap-2">
               <Badge tone="amber">{groups.length} kelompok duplikat</Badge>
               <Badge tone="zinc">{duplicateRows} baris berlebih</Badge>
             </div>
-            <span className="text-[11px] text-zinc-400">
+            <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
               {result?.comparedPairs.toLocaleString('id-ID')} pasang data dianalisis
             </span>
           </div>
@@ -135,9 +135,9 @@ export function DedupPanel({
             {shown.map((group, groupIndex) => {
               const keeper = keepers[groupIndex] ?? group.indices[0]
               return (
-                <div key={group.indices.join('-')} className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white">
-                  <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/70 px-4 py-2">
-                    <span className="text-xs font-semibold text-zinc-800">
+                <div key={group.indices.join('-')} className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white transition-colors dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/70 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-850/80">
+                    <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                       Kelompok #{groupIndex + 1}
                     </span>
                     <Badge tone="zinc" size="xs">
@@ -148,7 +148,7 @@ export function DedupPanel({
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
                       <thead>
-                        <tr className="border-b border-zinc-100 text-[10px] uppercase tracking-wider text-zinc-400">
+                        <tr className="border-b border-zinc-100 text-[10px] uppercase tracking-wider text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
                           <th className="w-24 px-4 py-2 font-medium">Keputusan</th>
                           <th className="w-12 px-2 py-2 font-mono">#</th>
                           {table.headers.map((header) => (
@@ -165,8 +165,10 @@ export function DedupPanel({
                             <tr
                               key={rowIndex}
                               className={`border-b border-zinc-50 transition-colors ${
-                                isKeeper ? 'bg-emerald-50/40' : 'bg-white hover:bg-zinc-50/40'
-                              }`}
+                                isKeeper
+                                  ? 'bg-emerald-50/40 dark:bg-emerald-950/20'
+                                  : 'bg-white hover:bg-zinc-50/40 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                              } dark:border-zinc-800/50`}
                             >
                               <td className="px-4 py-2">
                                 <label className="flex items-center gap-2 cursor-pointer text-xs font-medium">
@@ -175,19 +177,19 @@ export function DedupPanel({
                                     name={`group-${groupIndex}`}
                                     checked={isKeeper}
                                     onChange={() => onKeeperChange(groupIndex, rowIndex)}
-                                    className="accent-zinc-900"
+                                    className="accent-zinc-900 dark:accent-zinc-100"
                                   />
-                                  <span className={isKeeper ? 'text-emerald-800' : 'text-zinc-500'}>
+                                  <span className={isKeeper ? 'text-emerald-800 dark:text-emerald-300' : 'text-zinc-500 dark:text-zinc-400'}>
                                     {isKeeper ? 'Pertahankan' : 'Hapus'}
                                   </span>
                                 </label>
                               </td>
-                              <td className="px-2 py-2 font-mono text-[11px] text-zinc-400">
+                              <td className="px-2 py-2 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
                                 {rowIndex + 1}
                               </td>
                               {table.headers.map((_, col) => (
-                                <td key={col} className="px-3 py-2 text-zinc-800">
-                                  {table.rows[rowIndex]?.[col] || <span className="text-zinc-300 font-light">—</span>}
+                                <td key={col} className="px-3 py-2 text-zinc-800 dark:text-zinc-200">
+                                  {table.rows[rowIndex]?.[col] || <span className="text-zinc-300 font-light dark:text-zinc-600">—</span>}
                                 </td>
                               ))}
                             </tr>
@@ -210,10 +212,10 @@ export function DedupPanel({
           )}
 
           {/* Action Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-4">
-            <span className="text-xs text-zinc-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
               {removedCount > 0 ? (
-                <span className="text-emerald-700 font-medium">{removedCount} baris telah dihapus dari tabel kerja.</span>
+                <span className="text-emerald-700 font-medium dark:text-emerald-400">{removedCount} baris telah dihapus dari tabel kerja.</span>
               ) : (
                 'Data asli di memori belum berkurang sebelum Anda klik tombol.'
               )}

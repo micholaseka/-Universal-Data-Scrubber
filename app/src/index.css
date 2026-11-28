@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
@@ -14,14 +16,23 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--color-slate-50);
-  color: var(--color-slate-900);
+  background-color: var(--color-zinc-50);
+  color: var(--color-zinc-900);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html.dark body {
+  background-color: #09090b; /* zinc-950 */
+  color: #f4f4f5; /* zinc-100 */
 }
 
 #root {
@@ -30,10 +41,20 @@ body {
 
 ::selection {
   background-color: var(--color-emerald-200);
+  color: var(--color-emerald-950);
 }
 
-/* Thin scrollbar so dense tables stay calm */
+html.dark ::selection {
+  background-color: var(--color-emerald-900);
+  color: var(--color-emerald-100);
+}
+
+/* Thin scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-slate-300) transparent;
+  scrollbar-color: var(--color-zinc-300) transparent;
+}
+
+html.dark * {
+  scrollbar-color: var(--color-zinc-700) transparent;
 }

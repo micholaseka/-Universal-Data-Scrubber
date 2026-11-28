@@ -36,7 +36,7 @@ function KeySelector({
 }) {
   return (
     <div>
-      <span className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">
+      <span className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2 dark:text-zinc-400">
         {title}
       </span>
       <div className="flex flex-wrap gap-1.5">
@@ -50,8 +50,8 @@ function KeySelector({
               disabled={disabled}
               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                 isSelected
-                  ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50'
+                  ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-700'
               }`}
             >
               {header}
@@ -95,7 +95,7 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
   return (
     <div className="space-y-6">
       {/* Key Mapping Box */}
-      <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/40 p-4 space-y-4">
+      <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/40 p-4 space-y-4 transition-colors dark:border-zinc-800 dark:bg-zinc-800/40">
         <div className="grid gap-4 sm:grid-cols-2">
           <KeySelector
             title="Kunci Daftar A"
@@ -113,11 +113,11 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
           />
         </div>
 
-        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-zinc-200/60 pt-3">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-zinc-200/60 pt-3 dark:border-zinc-750">
           <div className="max-w-xs flex-1 space-y-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-zinc-700">Ambang Kemiripan</span>
-              <span className="font-mono font-semibold text-zinc-900">
+              <span className="font-medium text-zinc-700 dark:text-zinc-300">Ambang Kemiripan</span>
+              <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
                 {Math.round(config.threshold * 100)}%
               </span>
             </div>
@@ -128,7 +128,7 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
               step={1}
               value={Math.round(config.threshold * 100)}
               onChange={(e) => onChange({ ...config, threshold: Number(e.target.value) / 100 })}
-              className="w-full accent-zinc-900 cursor-pointer"
+              className="w-full accent-zinc-900 cursor-pointer dark:accent-zinc-100"
               disabled={busy}
             />
           </div>
@@ -147,7 +147,7 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
       {/* Tabs and Views */}
       {view && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 pb-2 dark:border-zinc-800">
             <Tabs tabs={tabs} active={tab} onChange={(t) => { setTab(t); setVisible(PAGE_SIZE); }} />
 
             <Button variant="secondary" size="xs" onClick={() => onExport(tab)}>
@@ -164,30 +164,30 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
               />
             ) : (
               <div className="space-y-3">
-                <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white">
+                <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white transition-colors dark:border-zinc-800 dark:bg-zinc-900">
                   <table className="w-full text-xs text-left">
                     <thead>
-                      <tr className="border-b border-zinc-100 bg-zinc-50/70 text-[10px] uppercase tracking-wider text-zinc-400">
+                      <tr className="border-b border-zinc-100 bg-zinc-50/70 text-[10px] uppercase tracking-wider text-zinc-400 dark:border-zinc-800 dark:bg-zinc-850/80 dark:text-zinc-500">
                         <th className="px-4 py-2.5 font-medium">Baris di Daftar A</th>
                         <th className="px-4 py-2.5 font-medium">Baris di Daftar B</th>
                         <th className="w-20 px-3 py-2.5 font-medium text-center">Skor</th>
                         <th className="w-48 px-4 py-2.5 font-medium text-right">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100">
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                       {view.fuzzy.slice(0, visible).map((pair) => (
-                        <tr key={pairKey(pair)} className="hover:bg-zinc-50/50 transition-colors">
+                        <tr key={pairKey(pair)} className="hover:bg-zinc-50/50 transition-colors dark:hover:bg-zinc-800/40">
                           <td className="px-4 py-3 align-top">
-                            <div className="font-semibold text-zinc-800">
+                            <div className="font-semibold text-zinc-800 dark:text-zinc-200">
                               {config.keysA.map((key) => a.rows[pair.a]?.[a.headers.indexOf(key)]).filter(Boolean).join(' · ') || '—'}
                             </div>
-                            <div className="text-[10px] text-zinc-400 font-mono mt-0.5">Baris #{pair.a + 1}</div>
+                            <div className="text-[10px] text-zinc-400 font-mono mt-0.5 dark:text-zinc-500">Baris #{pair.a + 1}</div>
                           </td>
                           <td className="px-4 py-3 align-top">
-                            <div className="font-semibold text-zinc-800">
+                            <div className="font-semibold text-zinc-800 dark:text-zinc-200">
                               {config.keysB.map((key) => b.rows[pair.b]?.[b.headers.indexOf(key)]).filter(Boolean).join(' · ') || '—'}
                             </div>
-                            <div className="text-[10px] text-zinc-400 font-mono mt-0.5">Baris #{pair.b + 1}</div>
+                            <div className="text-[10px] text-zinc-400 font-mono mt-0.5 dark:text-zinc-500">Baris #{pair.b + 1}</div>
                           </td>
                           <td className="px-3 py-3 align-top text-center">
                             <Badge tone="amber">{Math.round(pair.score * 100)}%</Badge>
@@ -200,7 +200,7 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
                                 onClick={() => onOverride(pairKey(pair), 'match')}
                                 title="Anggap cocok persis"
                               >
-                                <Check className="size-3 text-emerald-600" />
+                                <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
                                 Cocok
                               </Button>
                               <Button
@@ -209,7 +209,7 @@ export function DiffViewer({ a, b, config, onChange, view, onOverride, onRun, on
                                 onClick={() => onOverride(pairKey(pair), 'split')}
                                 title="Pisahkan (bukan orang yang sama)"
                               >
-                                <SplitSquareHorizontal className="size-3 text-zinc-500" />
+                                <SplitSquareHorizontal className="size-3 text-zinc-500 dark:text-zinc-400" />
                                 Pisah
                               </Button>
                             </div>

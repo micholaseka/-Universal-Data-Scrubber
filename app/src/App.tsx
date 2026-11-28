@@ -1,4 +1,4 @@
-import { ArrowRightLeft, FileSpreadsheet, RefreshCw, Share2, Sparkles, Wand2, X } from 'lucide-react'
+import { ArrowRightLeft, CheckCircle2, Cpu, FileSpreadsheet, RefreshCw, Share2, ShieldCheck, Sparkles, Wand2, X } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { DedupPanel } from './components/DedupPanel'
 import { DiffViewer, type DiffTab } from './components/DiffViewer'
@@ -7,6 +7,7 @@ import { FileDropzone } from './components/FileDropzone'
 import { NormalizerPanel } from './components/NormalizerPanel'
 import { PresetModal, usePresetAutoLoader } from './components/PresetBar'
 import { PrivacyBadge } from './components/PrivacyBadge'
+import { ThemeToggle } from './components/ThemeToggle'
 import { VirtualDataTable } from './components/VirtualDataTable'
 import { Badge, Button, Card, Tabs } from './components/ui'
 import { resolveDiff } from './lib/diffView'
@@ -258,20 +259,20 @@ export default function App() {
   )
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50/70 text-zinc-900 selection:bg-zinc-200">
+    <div className="flex min-h-screen flex-col bg-zinc-50/70 text-zinc-900 transition-colors dark:bg-zinc-950 dark:text-zinc-100">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-zinc-800 dark:bg-zinc-950/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           {/* Logo & Title */}
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-xs">
+            <div className="flex size-8 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-xs transition-colors dark:bg-zinc-100 dark:text-zinc-900">
               <FileSpreadsheet className="size-4" />
             </div>
             <div>
-              <span className="text-xs font-semibold tracking-tight text-zinc-900 block leading-tight">
+              <span className="text-xs font-semibold tracking-tight text-zinc-900 block leading-tight dark:text-zinc-100">
                 Universal Data Scrubber
               </span>
-              <span className="text-[10px] text-zinc-400 block leading-tight">
+              <span className="text-[10px] text-zinc-400 block leading-tight dark:text-zinc-500">
                 Pembersih & Pembanding Data Mandiri
               </span>
             </div>
@@ -294,13 +295,14 @@ export default function App() {
           {/* Right Controls */}
           <div className="flex items-center gap-2">
             <PrivacyBadge />
+            <ThemeToggle />
             <Button
               variant="secondary"
               size="xs"
               onClick={() => setIsPresetModalOpen(true)}
               title="Simpan atau bagikan aturan pembersihan ini"
             >
-              <Share2 className="size-3 text-zinc-500" />
+              <Share2 className="size-3 text-zinc-500 dark:text-zinc-400" />
               <span className="hidden sm:inline">Bagikan Aturan</span>
             </Button>
           </div>
@@ -309,11 +311,11 @@ export default function App() {
 
       {/* Preset Loaded Alert */}
       {loadedTitle && (
-        <div className="bg-indigo-50 border-b border-indigo-100 px-4 py-2 text-xs text-indigo-900 flex items-center justify-between">
+        <div className="bg-indigo-50 border-b border-indigo-100 px-4 py-2 text-xs text-indigo-900 flex items-center justify-between dark:bg-indigo-950/40 dark:border-indigo-900/60 dark:text-indigo-300">
           <span>
             Preset aturan <strong>"{loadedTitle}"</strong> berhasil dimuat secara otomatis.
           </span>
-          <button type="button" onClick={dismissPresetNotice} className="text-indigo-500 hover:text-indigo-800">
+          <button type="button" onClick={dismissPresetNotice} className="text-indigo-500 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
             <X className="size-3.5" />
           </button>
         </div>
@@ -322,17 +324,17 @@ export default function App() {
       {/* Notifications */}
       <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:px-6">
         {error && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-800">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
             <span>{error}</span>
-            <button type="button" onClick={() => setError(null)} className="text-red-500 hover:text-red-700">
+            <button type="button" onClick={() => setError(null)} className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-200">
               <X className="size-3.5" />
             </button>
           </div>
         )}
         {notice && !error && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-700 shadow-xs">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-700 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
             <span>{notice}</span>
-            <button type="button" onClick={() => setNotice(null)} className="text-zinc-400 hover:text-zinc-600">
+            <button type="button" onClick={() => setNotice(null)} className="text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300">
               <X className="size-3.5" />
             </button>
           </div>
@@ -344,12 +346,12 @@ export default function App() {
         {mode === 'clean' ? (
           !table ? (
             /* Upload Screen */
-            <div className="mx-auto max-w-2xl py-8">
-              <div className="text-center space-y-1.5 mb-6">
-                <h2 className="text-base font-semibold text-zinc-900">
+            <div className="mx-auto max-w-2xl py-6 space-y-6">
+              <div className="text-center space-y-1.5">
+                <h2 className="text-base font-semibold text-zinc-900 tracking-tight dark:text-zinc-100">
                   Mulai Rapikan Data Anda
                 </h2>
-                <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                <p className="text-xs text-zinc-500 max-w-md mx-auto dark:text-zinc-400">
                   Unggah file Excel/CSV atau tempel daftar teks. Pemrosesan dilakukan 100% lokal di browser Anda.
                 </p>
               </div>
@@ -361,16 +363,49 @@ export default function App() {
                   busy={busy}
                 />
               </Card>
+
+              {/* Informative Value Cards — Anti-Slop / Purposeful Craft */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div className="rounded-xl border border-zinc-200/70 bg-white/70 p-3.5 space-y-1.5 transition-colors dark:border-zinc-800/80 dark:bg-zinc-900/60">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>100% Privat</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                    Data tidak pernah dikirim ke internet. Komputasi dijalankan via browser Web Worker.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-zinc-200/70 bg-white/70 p-3.5 space-y-1.5 transition-colors dark:border-zinc-800/80 dark:bg-zinc-900/60">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    <Cpu className="size-3.5 text-zinc-700 dark:text-zinc-300" />
+                    <span>Deduplikasi Fuzzy</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                    Mendeteksi nama salah ketik atau nomor HP bermiripan dengan ambang toleransi terukur.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-zinc-200/70 bg-white/70 p-3.5 space-y-1.5 transition-colors dark:border-zinc-800/80 dark:bg-zinc-900/60">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    <CheckCircle2 className="size-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <span>Normalisasi 1-Klik</span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                    Perbaiki awalan HP hilang di Excel, konversi format tanggal, dan rapikan spasi berlebih.
+                  </p>
+                </div>
+              </div>
             </div>
           ) : (
             /* Active Workspace Screen */
             <div className="space-y-4">
               {/* Workspace Top Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 shadow-xs transition-colors dark:border-zinc-800 dark:bg-zinc-900/90">
                 {/* File info pill */}
                 <div className="flex items-center gap-2 text-xs">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-zinc-900 truncate max-w-44" title={fileName}>
+                    <span className="font-semibold text-zinc-900 truncate max-w-44 dark:text-zinc-100" title={fileName}>
                       {fileName}
                     </span>
                     <Badge tone="zinc">
@@ -426,15 +461,15 @@ export default function App() {
               {/* Sub-view Content */}
               {activeView === 'table' && (
                 <Card className="p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2">
-                    <span className="text-xs font-semibold text-zinc-700">Pratinjau Data Langsung</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                    <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Pratinjau Data Langsung</span>
                     <div className="flex items-center gap-2">
                       <Button
                         variant="secondary"
                         size="xs"
                         onClick={() => setActiveView('rules')}
                       >
-                        <Wand2 className="size-3 text-zinc-500" />
+                        <Wand2 className="size-3 text-zinc-500 dark:text-zinc-400" />
                         Atur Pembersihan Kolom
                       </Button>
                       <Button
@@ -442,7 +477,7 @@ export default function App() {
                         size="xs"
                         onClick={() => setActiveView('dedup')}
                       >
-                        <Sparkles className="size-3 text-zinc-500" />
+                        <Sparkles className="size-3 text-zinc-500 dark:text-zinc-400" />
                         Periksa Duplikat
                       </Button>
                     </div>
@@ -496,9 +531,9 @@ export default function App() {
             {/* Upload boxes for List A and List B */}
             <div className="grid gap-4 md:grid-cols-2">
               <Card className="p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                  <span className="text-xs font-semibold text-zinc-900">
-                    Daftar A {nameA && <span className="font-normal text-zinc-500">· {nameA}</span>}
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    Daftar A {nameA && <span className="font-normal text-zinc-500 dark:text-zinc-400">· {nameA}</span>}
                   </span>
                   {tableA && (
                     <Button variant="ghost" size="xs" onClick={() => setTableA(null)}>
@@ -521,9 +556,9 @@ export default function App() {
               </Card>
 
               <Card className="p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                  <span className="text-xs font-semibold text-zinc-900">
-                    Daftar B {nameB && <span className="font-normal text-zinc-500">· {nameB}</span>}
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    Daftar B {nameB && <span className="font-normal text-zinc-500 dark:text-zinc-400">· {nameB}</span>}
                   </span>
                   {tableB && (
                     <Button variant="ghost" size="xs" onClick={() => setTableB(null)}>
@@ -549,10 +584,10 @@ export default function App() {
             {/* Comparison results */}
             {tableA && tableB && (
               <Card className="p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
                   <div>
-                    <h3 className="text-sm font-semibold text-zinc-900">Hasil Analisis Perbandingan</h3>
-                    <p className="text-xs text-zinc-500">
+                    <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Hasil Analisis Perbandingan</h3>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       Mencocokkan baris antar-daftar menggunakan algoritma fuzzy matching.
                     </p>
                   </div>
@@ -596,7 +631,7 @@ export default function App() {
       />
 
       {/* Minimalist Footer */}
-      <footer className="border-t border-zinc-200/80 bg-white py-3 px-6 text-center text-[11px] text-zinc-400">
+      <footer className="border-t border-zinc-200/80 bg-white py-3 px-6 text-center text-[11px] text-zinc-400 transition-colors dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-500">
         Data tidak pernah diunggah ke server · Diproses secara privat di perangkat Anda
       </footer>
     </div>
