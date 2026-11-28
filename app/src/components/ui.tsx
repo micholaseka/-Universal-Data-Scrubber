@@ -10,7 +10,7 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
     'bg-zinc-900 text-white hover:bg-zinc-800 shadow-xs active:bg-zinc-950 disabled:bg-zinc-200 disabled:text-zinc-400 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:active:bg-zinc-200 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-600',
   secondary:
-    'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50 hover:border-zinc-300 shadow-xs active:bg-zinc-100 disabled:bg-zinc-50 disabled:text-zinc-300 disabled:border-zinc-100 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800/80 dark:hover:border-zinc-700 dark:active:bg-zinc-800 dark:disabled:bg-zinc-900/40 dark:disabled:text-zinc-600 dark:disabled:border-zinc-800',
+    'border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 shadow-xs active:bg-zinc-200 disabled:bg-zinc-50 disabled:text-zinc-300 disabled:border-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-750 dark:text-zinc-200 dark:active:bg-zinc-700 dark:disabled:bg-zinc-900 dark:disabled:text-zinc-600 dark:disabled:border-zinc-800',
   subtle:
     'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-900 active:bg-zinc-300 disabled:opacity-40 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100 dark:active:bg-zinc-600',
   ghost:
@@ -50,7 +50,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={cx(
-        'rounded-2xl border border-zinc-200/80 bg-white shadow-xs transition-colors dark:border-zinc-800 dark:bg-zinc-900/90',
+        'rounded-2xl border border-zinc-300 bg-white shadow-none transition-colors dark:border-zinc-700 dark:bg-zinc-900',
         className,
       )}
     >
@@ -63,7 +63,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cx(
-        'w-full appearance-none rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-800 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 disabled:bg-zinc-50 disabled:text-zinc-400 dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-200 dark:focus:border-zinc-300 dark:focus:ring-zinc-300 dark:disabled:bg-zinc-900 dark:disabled:text-zinc-600',
+        'w-full appearance-none rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 disabled:bg-zinc-50 disabled:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-300 dark:focus:ring-zinc-300 dark:disabled:bg-zinc-900 dark:disabled:text-zinc-600',
         className,
       )}
       {...props}
@@ -75,7 +75,7 @@ export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInput
   return (
     <input
       className={cx(
-        'rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-800 placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-300',
+        'rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-300',
         className,
       )}
       {...props}
@@ -123,18 +123,24 @@ export function Badge({
   children: ReactNode
 }) {
   const tones = {
-    zinc: 'bg-zinc-100 text-zinc-700 border-zinc-200/60 dark:bg-zinc-800/80 dark:text-zinc-300 dark:border-zinc-700/60',
-    emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200/60 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800/50',
-    amber: 'bg-amber-50 text-amber-800 border-amber-200/60 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-800/50',
-    red: 'bg-red-50 text-red-700 border-red-200/60 dark:bg-red-950/50 dark:text-red-400 dark:border-red-800/50',
-    indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200/60 dark:bg-indigo-950/50 dark:text-indigo-400 dark:border-indigo-800/50',
+    zinc: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+    emerald: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400',
+    amber: 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-400',
+    red: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-400',
+    indigo: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400',
   }
   const sizes = {
     xs: 'px-1.5 py-0.5 text-[10px]',
     sm: 'px-2 py-0.5 text-[11px]',
   }
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full border font-medium tabular-nums', sizes[size], tones[tone])}>
+    <span
+      className={cx(
+        'inline-flex items-center gap-1 rounded-full border border-zinc-300 font-medium tabular-nums dark:border-zinc-700',
+        sizes[size],
+        tones[tone],
+      )}
+    >
       {children}
     </span>
   )
@@ -184,7 +190,7 @@ export function Tabs<T extends string>({
   return (
     <div
       className={cx(
-        'inline-flex items-center gap-1 rounded-xl bg-zinc-100/90 p-1 text-xs select-none dark:bg-zinc-800/80 dark:border dark:border-zinc-700/60',
+        'flex items-center gap-1 rounded-xl border border-zinc-300 bg-zinc-100/90 p-1 text-xs select-none dark:border-zinc-700 dark:bg-zinc-850/90 overflow-x-auto max-w-full',
         className,
       )}
     >
@@ -198,8 +204,8 @@ export function Tabs<T extends string>({
             className={cx(
               'flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all',
               isSelected
-                ? 'bg-white text-zinc-900 shadow-xs font-semibold dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-sm'
-                : 'text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-700/50',
+                ? 'bg-white text-zinc-900 border border-zinc-300 shadow-none dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-600'
+                : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
             )}
           >
             {tab.icon}

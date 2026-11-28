@@ -103,8 +103,8 @@ export function FileDropzone({
             'group relative flex flex-col items-center justify-center rounded-xl border border-dashed transition-all cursor-pointer',
             compact ? 'py-8 px-4' : 'py-14 px-6',
             dragActive
-              ? 'border-zinc-900 bg-zinc-50/80 ring-2 ring-zinc-900/10 dark:border-zinc-400 dark:bg-zinc-800/80 dark:ring-zinc-400/20'
-              : 'border-zinc-300 hover:border-zinc-400 bg-zinc-50/30 hover:bg-zinc-50/70 dark:border-zinc-800 dark:hover:border-zinc-700 dark:bg-zinc-900/40 dark:hover:bg-zinc-850',
+              ? 'border-zinc-900 bg-zinc-100 ring-2 ring-zinc-900/10 dark:border-zinc-300 dark:bg-zinc-800 dark:ring-zinc-400/20'
+              : 'border-zinc-300 hover:border-zinc-500 bg-zinc-50/50 hover:bg-zinc-100/70 dark:border-zinc-700 dark:hover:border-zinc-500 dark:bg-zinc-900 dark:hover:bg-zinc-850',
           )}
           onClick={() => inputRef.current?.click()}
           onDragOver={(event) => {
@@ -119,13 +119,13 @@ export function FileDropzone({
             if (file) handleFile(file)
           }}
         >
-          <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-white shadow-xs border border-zinc-200/80 text-zinc-600 transition-transform group-hover:scale-105 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300">
+          <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-white border border-zinc-300 text-zinc-700 transition-transform group-hover:scale-105 dark:bg-zinc-800 dark:border-zinc-600 dark:text-zinc-200">
             <FileSpreadsheet className="size-5" />
           </div>
-          <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+          <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
             Pilih file atau tarik ke sini
           </p>
-          <p className="mt-1 text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
             Mendukung .csv, .xlsx, atau .xls
           </p>
           <input
@@ -148,7 +148,7 @@ export function FileDropzone({
             rows={compact ? 5 : 8}
             spellCheck={false}
             placeholder={'Tempel dari Excel, Google Sheets, atau WhatsApp…\n\nNama,No HP,Tanggal\nBudi Santoso,08123456789,31/01/2026\nSiti Aminah,08129876543,15/02/2026'}
-            className="w-full resize-y rounded-xl border border-zinc-200 bg-white p-3.5 font-mono text-xs leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:placeholder:text-zinc-500 dark:focus:border-zinc-400 dark:focus:ring-zinc-400"
+            className="w-full resize-y rounded-xl border border-zinc-300 bg-white p-3.5 font-mono text-xs leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-300"
           />
           <div className="flex justify-end">
             <Button size="sm" onClick={handleTextSubmit} disabled={busy || !text.trim()}>
@@ -158,7 +158,7 @@ export function FileDropzone({
         </div>
       )}
 
-      <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 pt-1">
+      <div className="flex items-center justify-between border-t border-zinc-200 pt-3 text-[11px] text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
         <span>Baris header (nama kolom) ada di baris ke:</span>
         <div className="flex items-center gap-1.5">
           <TextInput

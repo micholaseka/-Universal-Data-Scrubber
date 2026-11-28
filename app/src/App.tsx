@@ -293,39 +293,41 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50/70 text-zinc-900 transition-colors dark:bg-zinc-950 dark:text-zinc-100">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md transition-colors dark:border-zinc-800 dark:bg-zinc-950/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-zinc-300 bg-white/95 backdrop-blur-md transition-colors dark:border-zinc-700 dark:bg-zinc-950/95">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
           {/* Logo & Title */}
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-xs transition-colors dark:bg-zinc-100 dark:text-zinc-900">
+            <div className="flex size-8 items-center justify-center rounded-xl bg-zinc-900 text-white transition-colors dark:bg-zinc-100 dark:text-zinc-900">
               <FileSpreadsheet className="size-4" />
             </div>
             <div>
               <span className="text-xs font-semibold tracking-tight text-zinc-900 block leading-tight dark:text-zinc-100">
                 Universal Data Scrubber
               </span>
-              <span className="text-[10px] text-zinc-400 block leading-tight dark:text-zinc-500">
+              <span className="text-[10px] text-zinc-500 block leading-tight dark:text-zinc-400">
                 Pembersih & Pembanding Data Mandiri
               </span>
             </div>
           </div>
 
           {/* Mode Switcher */}
-          <Tabs
-            tabs={[
-              { id: 'clean', label: 'Bersihkan Data' },
-              { id: 'diff', label: 'Bandingkan 2 Daftar', icon: <ArrowRightLeft className="size-3" /> },
-            ]}
-            active={mode}
-            onChange={(m) => {
-              setMode(m)
-              setError(null)
-              setNotice(null)
-            }}
-          />
+          <div className="order-3 w-full sm:order-2 sm:w-auto">
+            <Tabs
+              tabs={[
+                { id: 'clean', label: 'Bersihkan Data' },
+                { id: 'diff', label: 'Bandingkan 2 Daftar', icon: <ArrowRightLeft className="size-3" /> },
+              ]}
+              active={mode}
+              onChange={(m) => {
+                setMode(m)
+                setError(null)
+                setNotice(null)
+              }}
+            />
+          </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="order-2 sm:order-3 flex items-center gap-2">
             <PrivacyBadge />
             <ThemeToggle />
             <Button
@@ -334,7 +336,7 @@ export default function App() {
               onClick={() => setIsPresetModalOpen(true)}
               title="Simpan atau bagikan aturan pembersihan ini"
             >
-              <Share2 className="size-3 text-zinc-500 dark:text-zinc-400" />
+              <Share2 className="size-3 text-zinc-600 dark:text-zinc-300" />
               <span className="hidden sm:inline">Bagikan Aturan</span>
             </Button>
           </div>
@@ -364,7 +366,7 @@ export default function App() {
           </div>
         )}
         {notice && !error && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-700 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
             <span>{notice}</span>
             <button type="button" onClick={() => setNotice(null)} className="text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300">
               <X className="size-3.5" />
@@ -398,32 +400,32 @@ export default function App() {
 
               {/* Informative Value Cards — Anti-Slop / Purposeful Craft */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="rounded-xl border border-zinc-200/70 bg-white/70 p-3.5 space-y-1.5 transition-colors dark:border-zinc-800/80 dark:bg-zinc-900/60">
+                <div className="rounded-xl border border-zinc-300 bg-white p-3.5 space-y-1.5 transition-colors dark:border-zinc-700 dark:bg-zinc-900">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                     <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>100% Privat</span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                     Data tidak pernah dikirim ke internet. Komputasi dijalankan via browser Web Worker.
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-zinc-200/70 bg-white/70 p-3.5 space-y-1.5 transition-colors dark:border-zinc-800/80 dark:bg-zinc-900/60">
+                <div className="rounded-xl border border-zinc-300 bg-white p-3.5 space-y-1.5 transition-colors dark:border-zinc-700 dark:bg-zinc-900">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                     <Cpu className="size-3.5 text-zinc-700 dark:text-zinc-300" />
                     <span>Deduplikasi Fuzzy</span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                     Mendeteksi nama salah ketik atau nomor HP bermiripan dengan ambang toleransi terukur.
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-zinc-200/70 bg-white/70 p-3.5 space-y-1.5 transition-colors dark:border-zinc-800/80 dark:bg-zinc-900/60">
+                <div className="rounded-xl border border-zinc-300 bg-white p-3.5 space-y-1.5 transition-colors dark:border-zinc-700 dark:bg-zinc-900">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                     <CheckCircle2 className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>Normalisasi 1-Klik</span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                     Perbaiki awalan HP hilang di Excel, konversi format tanggal, dan rapikan spasi berlebih.
                   </p>
                 </div>
@@ -433,7 +435,7 @@ export default function App() {
             /* Active Workspace Screen */
             <div className="space-y-4">
               {/* Workspace Top Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white px-4 py-3 shadow-xs transition-colors dark:border-zinc-800 dark:bg-zinc-900/90">
+              <div className="flex flex-col gap-3 rounded-2xl border border-zinc-300 bg-white p-3.5 transition-colors sm:flex-row sm:items-center sm:justify-between dark:border-zinc-700 dark:bg-zinc-900">
                 {/* File info pill */}
                 <div className="flex items-center gap-2 text-xs">
                   <div className="flex items-center gap-1.5">
@@ -490,7 +492,7 @@ export default function App() {
               {/* Sub-view Content */}
               {activeView === 'table' && (
                 <Card className="p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-2 dark:border-zinc-800">
                     <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Pratinjau Data Langsung</span>
                     <div className="flex items-center gap-2">
                       <Button
@@ -560,7 +562,7 @@ export default function App() {
             {/* Upload boxes for List A and List B */}
             <div className="grid gap-4 md:grid-cols-2">
               <Card className="p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800">
                   <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                     Daftar A {nameA && <span className="font-normal text-zinc-500 dark:text-zinc-400">· {nameA}</span>}
                   </span>
@@ -585,7 +587,7 @@ export default function App() {
               </Card>
 
               <Card className="p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800">
                   <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                     Daftar B {nameB && <span className="font-normal text-zinc-500 dark:text-zinc-400">· {nameB}</span>}
                   </span>
@@ -615,7 +617,7 @@ export default function App() {
             {/* Comparison results */}
             {tableA && tableB && (
               <Card className="p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
                   <div>
                     <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Hasil Analisis Perbandingan</h3>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -662,7 +664,7 @@ export default function App() {
       />
 
       {/* Minimalist Footer */}
-      <footer className="border-t border-zinc-200/80 bg-white py-3 px-6 text-center text-[11px] text-zinc-400 transition-colors dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-500">
+      <footer className="border-t border-zinc-300 bg-white py-3 px-6 text-center text-[11px] text-zinc-500 transition-colors dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">
         Data tidak pernah diunggah ke server · Diproses secara privat di perangkat Anda
       </footer>
     </div>

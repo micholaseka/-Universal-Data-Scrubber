@@ -46,10 +46,10 @@ export function DedupPanel({
   return (
     <div className="space-y-6">
       {/* Configuration Box */}
-      <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/40 p-4 space-y-4 transition-colors dark:border-zinc-800 dark:bg-zinc-800/40">
+      <div className="rounded-xl border border-zinc-300 bg-zinc-50 p-4 space-y-4 transition-colors dark:border-zinc-700 dark:bg-zinc-850/60">
         {/* Keys Selection */}
         <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2 dark:text-zinc-400">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 mb-2 dark:text-zinc-300">
             Kolom Kunci Pembanding
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -64,7 +64,7 @@ export function DedupPanel({
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
                     isSelected
                       ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-700'
+                      : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-700'
                   }`}
                 >
                   <span>{header}</span>
@@ -73,13 +73,13 @@ export function DedupPanel({
               )
             })}
           </div>
-          <p className="mt-1.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
             Pilih kolom identitas (misal Nama atau No HP). Duplikat dicari berdasarkan kolom ini.
           </p>
         </div>
 
         {/* Threshold Slider + Action */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-zinc-200/60 pt-3 dark:border-zinc-750">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t border-zinc-200 pt-3 dark:border-zinc-700">
           <div className="max-w-xs flex-1 space-y-1">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-zinc-700 dark:text-zinc-300">Toleransi Kemiripan</span>
@@ -135,8 +135,8 @@ export function DedupPanel({
             {shown.map((group, groupIndex) => {
               const keeper = keepers[groupIndex] ?? group.indices[0]
               return (
-                <div key={group.indices.join('-')} className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white transition-colors dark:border-zinc-800 dark:bg-zinc-900">
-                  <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/70 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-850/80">
+                <div key={group.indices.join('-')} className="overflow-hidden rounded-xl border border-zinc-300 bg-white transition-colors dark:border-zinc-700 dark:bg-zinc-900">
+                  <div className="flex items-center justify-between border-b border-zinc-300 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-850">
                     <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                       Kelompok #{groupIndex + 1}
                     </span>
@@ -148,7 +148,7 @@ export function DedupPanel({
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
                       <thead>
-                        <tr className="border-b border-zinc-100 text-[10px] uppercase tracking-wider text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
+                        <tr className="border-b border-zinc-300 bg-zinc-100/60 text-[10px] uppercase tracking-wider text-zinc-600 dark:border-zinc-700 dark:bg-zinc-850/60 dark:text-zinc-400">
                           <th className="w-24 px-4 py-2 font-medium">Keputusan</th>
                           <th className="w-12 px-2 py-2 font-mono">#</th>
                           {table.headers.map((header) => (
@@ -164,11 +164,11 @@ export function DedupPanel({
                           return (
                             <tr
                               key={rowIndex}
-                              className={`border-b border-zinc-50 transition-colors ${
+                              className={`border-b border-zinc-200 transition-colors ${
                                 isKeeper
                                   ? 'bg-emerald-50/40 dark:bg-emerald-950/20'
-                                  : 'bg-white hover:bg-zinc-50/40 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
-                              } dark:border-zinc-800/50`}
+                                  : 'bg-white hover:bg-zinc-100/60 dark:bg-zinc-900 dark:hover:bg-zinc-800/60'
+                              } dark:border-zinc-800`}
                             >
                               <td className="px-4 py-2">
                                 <label className="flex items-center gap-2 cursor-pointer text-xs font-medium">

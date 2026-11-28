@@ -60,7 +60,7 @@ export function NormalizerPanel({ headers, sampleRows, config, onChange, onApply
   return (
     <div className="space-y-5">
       {/* 1-Click Quick Presets */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3 transition-colors dark:border-zinc-800 dark:bg-zinc-800/40">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-300 bg-zinc-50 p-3 transition-colors dark:border-zinc-700 dark:bg-zinc-850/60">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wide mr-1 dark:text-zinc-400">
             Preset 1-Klik:
@@ -108,11 +108,11 @@ export function NormalizerPanel({ headers, sampleRows, config, onChange, onApply
               className={cx(
                 'rounded-xl border p-3.5 transition-all space-y-3 bg-white dark:bg-zinc-900',
                 hasActiveRule
-                  ? 'border-zinc-900/40 shadow-xs dark:border-zinc-500/50 dark:shadow-sm'
-                  : 'border-zinc-200/80 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-750',
+                  ? 'border-zinc-900 shadow-xs dark:border-zinc-400'
+                  : 'border-zinc-300 hover:border-zinc-400 dark:border-zinc-700 dark:hover:border-zinc-600',
               )}
             >
-              <div className="flex items-start justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800">
+              <div className="flex items-start justify-between gap-2 border-b border-zinc-200 pb-2 dark:border-zinc-800">
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100" title={header}>
                     {header}
@@ -212,7 +212,7 @@ export function NormalizerPanel({ headers, sampleRows, config, onChange, onApply
       </div>
 
       {/* Action Footer */}
-      <div className="sticky bottom-0 -mx-3.5 -mb-3.5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs p-3.5 border-t border-zinc-200/80 dark:border-zinc-800 rounded-b-xl z-10 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky bottom-0 -mx-3.5 -mb-3.5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs p-3.5 border-t border-zinc-300 dark:border-zinc-700 rounded-b-xl z-10 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {dirty ? (
             <span className="text-amber-700 font-medium dark:text-amber-400">Ada perubahan aturan yang belum diterapkan.</span>
